@@ -19,24 +19,24 @@ const next = chapters[index + 1];
 <Base title={`${ch.title} · 自旋电子学概论`} description={ch.lead}>
   <article class="wrap spin lesson spin-deck">
     <a class="crumb" href={spinHome}>← 自旋电子学概论 / 章节目录</a>
-    <header class="lesson-head"><small>第 {index + 1} 章 / 共 {chapters.length} 章</small><h1>{ch.title}</h1><button class="spin-button" id="present" type="button" hidden>逐页放映 →</button></header>
+    <header class="lesson-head"><small>第 {index + 1} 章 / 共 {chapters.length} 章</small><h1>{ch.title}</h1><button class="spin-button" id="present" type="button" hidden>逐页放映 →</button> <button class="spin-button" data-ask-library={`library-spin-${ch.slug}`} type="button">让小聪解读本章</button></header>
     <div id="lecture-home"><div id="lecture">
-      <section class="sheet" data-slide>
+      <section class="sheet" data-slide id="concepts">
         <small>概念引入</small><h2>{ch.introduction}</h2><p class="slide-lead">{ch.lead}</p>
         <div class="plate-grid">
           <figure class="spin-plate"><svg viewBox="0 0 360 200" role="img" aria-label={ch.caption} set:html={conceptFigure(ch.slug)}></svg><figcaption>{ch.caption}</figcaption></figure>
           <dl class="concept-terms">{ch.terms.map(([term, definition]) => <div><dt>{term}</dt><dd>{definition}</dd></div>)}</dl>
         </div>
       </section>
-      <section class="sheet" data-slide>
+      <section class="sheet" data-slide id="principle">
         <small>原理与模型</small><h2>{ch.concept}</h2><div class="formula"><SpinFormula tex={ch.formula} /></div>
         <ol class="model-steps">{ch.steps.map(line => <li>{line}</li>)}</ol>
       </section>
-      <section class="sheet" data-slide>
+      <section class="sheet" data-slide id="derivation">
         <small>公式推导</small><h2>{notes.derivation.title}</h2>
         <dl class="study-derivation">{notes.derivation.lines.map(([formula, explanation]) => <div><dt><SpinFormula tex={formula} /></dt><dd>{explanation}</dd></div>)}</dl>
       </section>
-      <section class="sheet" data-slide>
+      <section class="sheet" data-slide id="example">
         <small>计算实例</small><h2>{notes.example.title}</h2><p>{notes.example.setup}</p>
         <table class="study-table"><thead><tr><th>条件</th><th>计算</th><th>结果</th></tr></thead><tbody>{notes.example.rows.map(([condition, calculation, result]) => <tr><th scope="row">{condition}</th><td>{calculation}</td><td>{result}</td></tr>)}</tbody></table>
         <p>{notes.example.takeaway}</p>
@@ -54,16 +54,16 @@ const next = chapters[index + 1];
           </div>
         </div>
       </section>
-      <section class="sheet" data-slide>
+      <section class="sheet" data-slide id="comparison">
         <small>状态对照</small><h2>{notes.comparison.title}</h2>
         <div class="study-pair">{notes.comparison.states.map(([value, title, caption]) => <figure class="spin-plate"><svg role="img" aria-label={title} viewBox="0 0 360 200" set:html={movingFigure(ch.slug, value)}></svg><figcaption><strong>{title}</strong>{caption}</figcaption></figure>)}</div>
       </section>
-      <section class="sheet" data-slide>
+      <section class="sheet" data-slide id="evidence">
         <small>实验读图</small><h2>{notes.evidence.title}</h2><dl class="concept-terms study-evidence">
           <div><dt>测量对象</dt><dd>{notes.evidence.observed}</dd></div><div><dt>物理解释</dt><dd>{notes.evidence.inference}</dd></div><div><dt>实验条件</dt><dd>{notes.evidence.limit}</dd></div>
         </dl>
       </section>
-      <section class="sheet" data-slide><small>论文阅读</small><h2>从模型走进原文</h2>
+      <section class="sheet" data-slide id="references"><small>论文阅读</small><h2>从模型走进原文</h2>
         {references.map(p => <div class="source-card"><small>{p.year} · {p.byline}</small><h3><a class="uline" href={spinPaperUrl(p.id)}>{p.guideTitle} →</a></h3><p>{p.finding}</p></div>)}
       </section>
     </div></div>

@@ -18,10 +18,11 @@ const related = chapters.filter(chapter => chapter.refs.includes(paper.id));
       <h1>{paper.guideTitle}</h1>
       <cite>{paper.title}</cite>
       <div class="byline">{paper.byline} · {paper.journal} {paper.volume}, {paper.pages}</div>
+      <button class="spin-button" data-ask-library={`library-spin-${paper.id}`} type="button">让小聪解读本文</button>
     </header>
-    <section class="commentary-section"><h2>研究背景</h2><p>{paper.context}</p></section>
-    <section class="commentary-section"><h2>{['loss', 'ramsey'].includes(paper.id) ? '理论思路' : '实验怎样做'}</h2><p>{paper.method}</p></section>
-    <section class="commentary-section"><h2>结合课件读结果</h2><p>{paper.finding}</p><p>{paper.interpretation}</p></section>
+    <section class="commentary-section" id="background"><h2>研究背景</h2><p>{paper.context}</p></section>
+    <section class="commentary-section" id="method"><h2>{['loss', 'ramsey', 'grover-search'].includes(paper.id) ? '理论思路' : '实验怎样做'}</h2><p>{paper.method}</p></section>
+    <section class="commentary-section" id="findings"><h2>结合课件读结果</h2><p>{paper.finding}</p><p>{paper.interpretation}</p></section>
     <p class="source"><a class="uline" href={`https://doi.org/${paper.doi}`}>查阅论文原文 · DOI {paper.doi} ↗</a></p>
     <nav class="spin-actions" aria-label="对应课件">{related.map(chapter => <a class="uline" href={`${spinHome}${chapter.slug}/`}>回到课件 · {chapter.title} →</a>)}</nav>
   </article>

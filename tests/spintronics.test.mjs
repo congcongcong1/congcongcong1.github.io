@@ -33,3 +33,12 @@ test('junction conductance follows the cosine law and yields 66.7% endpoint TMR'
   assert.deepEqual(values('tunneling', 90), [1, 1]);
   assert.deepEqual(values('tunneling', 180), [0.75, 1.33]);
 });
+test('phase damping leaves Z populations fixed and lowers purity', () => {
+  assert.deepEqual(values('density-matrix', 100), [100, 100]);
+  assert.deepEqual(values('density-matrix', 0), [50, 50]);
+});
+test('one Grover iteration finds the sole marked item among four', () => {
+  assert.deepEqual(values('grover', 0), [25, 75]);
+  assert.deepEqual(values('grover', 1), [100, 0]);
+  assert.deepEqual(values('grover', 2), [25, 75]);
+});

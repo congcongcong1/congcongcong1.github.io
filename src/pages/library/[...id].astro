@@ -65,6 +65,7 @@ const minutes = Math.max(1, Math.round(cjk / 400 + words / 250));
         <span>{document.size} · 约 {minutes} 分钟读完</span>
       </div>
       <div class="library-reader-actions">
+        <button class="note-ask" type="button" data-ask-library={`library-${document.id}`}>让小聪解读本文</button>
         <a class="project-link project-doc" href={document.url} target="_blank" rel="noopener">打开原始文件 ↗</a>
         {document.tags.map((tag) => <span class="library-reader-tag">#{tag}</span>)}
       </div>

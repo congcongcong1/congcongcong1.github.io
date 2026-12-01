@@ -330,3 +330,6 @@ body.night .library-drawer { color: #262626; }
   .library-map-node:hover, .library-map-node:focus-visible { transform: none; }
   .library-browser { scroll-behavior: auto; }
 }
+
+.library-ask-item { display:block; margin:0 0 .7rem auto; padding:.4rem .7rem; border:1px solid var(--ink-20); border-radius:.3rem; color:var(--ink); background:transparent; cursor:pointer; }
+.library-row[hidden] + .library-ask-item { display:none; }

@@ -225,5 +225,25 @@
     "method": "作者制备铁磁薄膜隧道结并测量其磁阻，比较不同磁化状态下的隧穿电阻，展示室温下仍可观测的阻值差。",
     "finding": "在隧穿结构中，两侧磁性电极的相对磁化方向可以转成电学信号。室温测量为考察器件在工作温区的读出对比度提供了实验依据。",
     "interpretation": "对照模型时应把同一温度、同一偏压下的高阻与低阻配成一对。随磁场扫描识别翻转场，才能把读数同磁层排列对应起来。"
+  },
+  {
+    "id": "grover-search",
+    "year": 1997,
+    "title": "Quantum Mechanics Helps in Searching for a Needle in a Haystack",
+    "authors": [
+      "Grover, Lov K."
+    ],
+    "byline": "Grover",
+    "journal": "Physical Review Letters",
+    "volume": "79",
+    "pages": "325-328",
+    "doi": "10.1103/PhysRevLett.79.325",
+    "label": "量子搜索",
+    "guideTitle": "相位标记与无序搜索的查询次数",
+    "note": "追踪目标态振幅随迭代的增长，区分一次查询与完整的一轮放大。",
+    "context": "在无序集合中，给定一个可识别目标的查询操作，可以用达到指定成功概率所需的查询次数衡量算法。",
+    "method": "先使各候选项具有相同振幅，通过查询为目标项添加相位，再使各项振幅干涉。重复这组操作即可提高测得目标项的概率。",
+    "finding": "Grover 给出查询次数按候选项数平方根增长的搜索算法。",
+    "interpretation": "四项搜索提供了可逐项计算的实例。每步先更新振幅，再平方得到概率，就能看出相位查询与扩散各自承担的作用。"
   }
 ]

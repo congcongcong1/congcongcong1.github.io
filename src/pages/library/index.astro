@@ -29,6 +29,7 @@ const kindFilters = [
         <p class="library-lead">论文、笔记与实验资料，各就其位。<br />把读过的留在手边，让下一次查找少走弯路。</p>
         <div class="library-actions">
           <a class="library-primary" href="#library-browser">开始检索 <span aria-hidden="true">↓</span></a>
+          <button class="library-text-button" type="button" data-ask-library="library-catalogue">让小聪查馆藏</button>
           <button class="library-text-button" id="library-index-open" type="button">馆藏索引</button>
         </div>
         <dl class="library-stats" aria-label="资料库统计">
@@ -106,13 +107,14 @@ const kindFilters = [
             <span><em>0{index + 1}</em>{collection.title}</span><i></i><small>{collection.count}</small>
           </button>
         ))}
-        <p class="library-rail-note">附件保留原始格式。课程专题支持站内演示，自旋专题论文提供中文解读与 DOI 原文链接。</p>
+        <p class="library-rail-note">小聪可按课件小节、中文解读和笔记正文检索。PDF 取前三页的文字摘录，其余附件提供馆藏说明。</p>
       </aside>
 
       <div class="library-results-wrap">
         <p class="library-result-status" id="library-result-status" role="status">共 {libraryDocuments.length} 份资料</p>
         <div class="library-results" id="library-results">
           {libraryDocuments.map((document, index) => (
+            <>
             <a
               class="library-row"
               href={document.readerUrl || document.url}
@@ -133,6 +135,8 @@ const kindFilters = [
                 <span class="library-row-action">{document.action} <b aria-hidden="true">↗</b></span>
               </span>
             </a>
+            <button class="library-ask-item" type="button" data-ask-library={`library-${document.id}`} aria-label={`让小聪解读${document.title}`}>让小聪解读</button>
+            </>
           ))}
         </div>
         <div class="library-empty" id="library-empty" hidden>

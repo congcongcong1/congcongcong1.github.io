@@ -89,3 +89,5 @@ body.night .spin { --teal: #aad8c9; --wash: #213932; }
 .study-pair strong { display: block; margin-bottom: .35rem; }
 .study-evidence { margin-top: 1.5rem; }
 @media(max-width:600px) { .study-pair { grid-template-columns: 1fr; } .study-table td,.study-table th { padding: .45rem .25rem; overflow-wrap: anywhere; } }
+
+.spin [data-slide][id], .paper-reader section[id] {scroll-margin-top: 5rem;}

@@ -25,6 +25,18 @@ export function readings(id, setting) {
       const conductance = 1 + 0.25 * Math.cos(angle);
       return [row('相对电导 G/G₀', conductance), row('相对电阻 R/R₀', 1 / conductance)];
     }
+    case 'density-matrix': return [row('测得 +x', (100 + setting) / 2), row('纯度', 50 * (1 + (setting / 100) ** 2))];
+    case 'grover': return pair('读到目标 11', '读到其他结果', groverAmplitudes(setting)[3] ** 2);
     default: throw new Error(`Unknown demo: ${id}`);
   }
+}
+
+export function groverAmplitudes(rounds) {
+  let amplitudes = [0.5, 0.5, 0.5, 0.5];
+  for (let i = 0; i < rounds; i++) {
+    amplitudes[3] *= -1;
+    const mean = amplitudes.reduce((a, b) => a + b, 0) / 4;
+    amplitudes = amplitudes.map(a => 2 * mean - a);
+  }
+  return amplitudes;
 }

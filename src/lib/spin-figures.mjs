@@ -1,5 +1,5 @@
 // All drawings share a 360 × 200 coordinate system. Labels are fixed editorial text.
-import { readings, echoPhases } from './spin-models.mjs';
+import { readings, echoPhases, groverAmplitudes } from './spin-models.mjs';
 const mint = '#8ae0c8', gold = '#ffce78', pale = '#edf4e9', grid = '#61857e';
 const line = (x1, y1, x2, y2, color = grid, width = 1.5, dash = '') => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${color}" stroke-width="${width}" stroke-dasharray="${dash}"/>`;
 const circle = (x, y, radius, fill, stroke = 'none') => `<circle cx="${x}" cy="${y}" r="${radius}" fill="${fill}" stroke="${stroke}"/>`;
@@ -29,6 +29,8 @@ export function conceptFigure(id) {
       return line(27,122,339,122) + path('M36 122V78H52V122 M165 122V41H183V122',gold) + text(46,66,'π/2') + text(175,30,'π') + path('M256 121 Q276 120 286 100 Q301 70 316 101 Q327 120 339 121',mint) + text(301,61,'回波') + text(105,153,'τ') + text(239,153,'τ');
     case 'tunneling':
       return junctionFigure(0);
+    case 'density-matrix': return circle(85,95,43,'none',grid) + arrow(85,95,127,95,mint) + text(85,166,'固定制备 |+⟩') + circle(258,95,43,'none',grid) + arrow(258,95,258,52,mint) + arrow(258,95,258,138,gold) + text(258,166,'随机制备 |0⟩ 或 |1⟩');
+    case 'grover': return line(24,96,335,96) + gate(68,'H⊗H') + gate(157,'O') + gate(247,'D') + text(68,146,'均匀叠加') + text(157,146,'相位查询') + text(247,146,'扩散') + text(323,75,'读出');
     default: throw new Error(`Unknown figure: ${id}`);
   }
 }
@@ -59,6 +61,20 @@ function echoDial(center, phases, label) {
 }
 export function movingFigure(id, value) {
   const radians = value*Math.PI/180;
+  if (id === 'grover') {
+    const bars = groverAmplitudes(value).map((a,i) => {
+      const x = 68 + i * 74;
+      return block(x-15, Math.min(100,100-65*a),30, Math.abs(65*a), i===3?gold:mint) + text(x,185,i.toString(2).padStart(2,'0'));
+    }).join('');
+    return line(37,100,325,100) + text(22,46,'+1') + text(22,164,'−1') + bars;
+  }
+  if (id === 'density-matrix') {
+    const cells = [1,value/100,value/100,1].map((v,i) => {
+      const x=59+(i%2)*48,y=63+Math.floor(i/2)*48,w=38*Math.sqrt(v);
+      return block(x-21,y-21,43,43,'none')+block(x-w/2,y-w/2,w,w,i%3===0?mint:gold,'none');
+    }).join('');
+    return cells + text(83,164,'Z 基密度矩阵') + circle(251,87,51,'none',grid) + line(251,87,251+51*value/100,87,gold,4) + circle(251+51*value/100,87,4,gold) + text(251,164,'布洛赫矢量');
+  }
   if(id==='spin-echo') return echoDial(91,echoPhases(value,false),'自由演化') + echoDial(269,echoPhases(value,true),'中途翻转');
   if(id==='tunneling') return junctionFigure(value);
   if(id==='measurement') {
