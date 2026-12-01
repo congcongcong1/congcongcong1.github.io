@@ -1,0 +1,35 @@
+---
+import Base from '../../../../layouts/Base.astro';
+import { chapters, spinHome } from '../../../../data/spin-course';
+import papers from '../../../../data/spin-papers.json';
+import '../../../../styles/spin-course.css';
+
+export function getStaticPaths() {
+  return papers.map(paper => ({ params: { paper: paper.id }, props: { paper } }));
+}
+const { paper } = Astro.props;
+const related = chapters.filter(chapter => chapter.refs.includes(paper.id));
+---
+<Base title={`${paper.guideTitle} · 论文中文解读`} description={paper.context}>
+  <article class="wrap spin lesson paper-reader">
+    <a class="crumb" href={`${spinHome}#${paper.id}`}>← 自旋电子学概论 / 经典论文</a>
+    <header class="lesson-head">
+      <small>{paper.year} · 论文中文解读</small>
+      <h1>{paper.guideTitle}</h1>
+      <cite>{paper.title}</cite>
+      <div class="byline">{paper.byline} · {paper.journal} {paper.volume}, {paper.pages}</div>
+    </header>
+    <section class="commentary-section"><h2>研究背景</h2><p>{paper.context}</p></section>
+    <section class="commentary-section"><h2>{['loss', 'ramsey'].includes(paper.id) ? '理论思路' : '实验怎样做'}</h2><p>{paper.method}</p></section>
+    <section class="commentary-section"><h2>结合课件读结果</h2><p>{paper.finding}</p><p>{paper.interpretation}</p></section>
+    <p class="source"><a class="uline" href={`https://doi.org/${paper.doi}`}>查阅论文原文 · DOI {paper.doi} ↗</a></p>
+    <nav class="spin-actions" aria-label="对应课件">{related.map(chapter => <a class="uline" href={`${spinHome}${chapter.slug}/`}>回到课件 · {chapter.title} →</a>)}</nav>
+  </article>
+</Base>
+<style>
+  .paper-reader { max-width: 48rem; }
+  .paper-reader cite,.source { overflow-wrap: anywhere; }
+  .commentary-section { border-top: 1px solid var(--ink-20); padding-block: 1.5rem; }
+  .commentary-section h2 { font-size: 1.45rem; margin-bottom: .65rem; }
+  .commentary-section p { line-height: 1.95; }
+</style>

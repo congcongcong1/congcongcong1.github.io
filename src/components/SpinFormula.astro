@@ -1,0 +1,11 @@
+---
+import katex from 'katex';
+import 'katex/dist/katex.min.css';
+interface Props { tex: string }
+const markup = katex.renderToString(Astro.props.tex, { throwOnError: true, strict: 'error', trust: false });
+---
+<span class="spin-equation" set:html={markup}></span>
+<style>
+  .spin-equation { display: block; max-width: 100%; padding-block: .3em; overflow-x: auto; }
+  @media(max-width: 600px) { .spin-equation { font-size: .91rem; } }
+</style>

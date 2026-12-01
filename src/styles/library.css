@@ -105,7 +105,7 @@
 .library-stats dt { font: 400 1.65rem/1 var(--serif); }
 .library-stats dd { color: var(--ink-60); font-size: 0.78rem; }
 
-.library-map { position: relative; width: 100%; max-width: 35rem; aspect-ratio: 4 / 3; justify-self: end; }
+.library-map { position: relative; width: 100%; max-width: 35rem; aspect-ratio: 4 / 3; justify-self: end; margin-top: 5.8rem; }
 .library-map-caption { position: absolute; top: 0; right: 0; }
 .library-map-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .library-map-lines path { stroke: var(--ink-40); stroke-width: 1; stroke-dasharray: 3 5; vector-effect: non-scaling-stroke; }
@@ -149,6 +149,7 @@
 .library-map-node-4 { bottom: 3%; right: 0; border-radius: 50% 12px 50% 12px; transform: rotate(2deg); }
 .library-map-node-5 { top: 42%; left: 0; border-radius: 50% 12px 50% 12px; transform: rotate(2deg); }
 .library-map-node-6 { top: 46%; right: 0; border-radius: 12px 50% 12px 50%; transform: rotate(-3deg); }
+.library-map-node-7 { left: 50%; bottom: calc(100% + 0.4rem); translate: -50% 0; border-radius: 1rem; text-decoration: none; }
 .library-map-node-1:hover, .library-map-node-1:focus-visible { transform: rotate(-4deg) translateY(-3px); }
 .library-map-node-2:hover, .library-map-node-2:focus-visible { transform: rotate(3deg) translateY(-3px); }
 .library-map-node-3:hover, .library-map-node-3:focus-visible { transform: rotate(-2deg) translateY(-3px); }
@@ -289,7 +290,7 @@ body.night .library-drawer { color: #262626; }
   .library-hero { min-height: auto; }
   .library-hero-grid { grid-template-columns: 1fr; }
   .library-intro { max-width: 40rem; }
-  .library-map { justify-self: center; max-width: 32rem; margin-top: 1rem; }
+  .library-map { justify-self: center; max-width: 32rem; margin-top: 6.8rem; }
   .library-catalogue { grid-template-columns: 1fr; }
   .library-rail { position: static; display: flex; flex-wrap: wrap; gap: 0.25rem 1.2rem; }
   .library-rail > .mono-meta, .library-rail-note { flex-basis: 100%; }
@@ -304,7 +305,7 @@ body.night .library-drawer { color: #262626; }
   .library-lead { margin-top: 1.5rem; }
   .library-stats { gap: 1.2rem 1.6rem; margin-top: 2rem; }
   .library-stats dt { font-size: 1.4rem; }
-  .library-map { aspect-ratio: 1 / 1.03; margin-top: 1.5rem; }
+  .library-map { aspect-ratio: 1 / 1.03; margin-top: 6rem; }
   .library-map-caption { font-size: 0.58rem; }
   .library-map-core { width: 5.25rem; height: 5.25rem; }
   .library-map-core > span { font-size: 2.3rem; }
@@ -312,6 +313,7 @@ body.night .library-drawer { color: #262626; }
   .library-map-node strong { font-size: 1.05rem; }
   .library-map-node small { font-size: 0.5rem; }
   .library-map-node-3 { left: 8%; }
+  .library-map-node-7 { width: auto; padding-inline: 1rem; white-space: nowrap; }
   .library-map-note { display: none; }
   .library-search kbd { display: none; }
   .library-kind-filters { gap: 0.2rem 1rem; }

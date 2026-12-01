@@ -1,0 +1,124 @@
+---
+import SpinFormula from '../../../components/SpinFormula.astro';
+import Base from '../../../layouts/Base.astro';
+import { chapters, spinHome, spinPaperUrl } from '../../../data/spin-course';
+import { study } from '../../../data/spin-study';
+import papers from '../../../data/spin-papers.json';
+import { conceptFigure, movingFigure } from '../../../lib/spin-figures.mjs';
+import { readings } from '../../../lib/spin-models.mjs';
+import '../../../styles/spin-course.css';
+export function getStaticPaths() {
+  return chapters.map((chapter, index) => ({ params: { chapter: chapter.slug }, props: { chapter, index } }));
+}
+const { chapter: ch, index } = Astro.props;
+const references = papers.filter(p => ch.refs.includes(p.id));
+const notes = study[ch.slug];
+const unit = ch.slug === 'magnetoresistance' ? ' r' : ch.slug === 'tunneling' ? '' : '%';
+const next = chapters[index + 1];
+---
+<Base title={`${ch.title} · 自旋电子学概论`} description={ch.lead}>
+  <article class="wrap spin lesson spin-deck">
+    <a class="crumb" href={spinHome}>← 自旋电子学概论 / 章节目录</a>
+    <header class="lesson-head"><small>第 {index + 1} 章 / 共 {chapters.length} 章</small><h1>{ch.title}</h1><button class="spin-button" id="present" type="button" hidden>逐页放映 →</button></header>
+    <div id="lecture-home"><div id="lecture">
+      <section class="sheet" data-slide>
+        <small>概念引入</small><h2>{ch.introduction}</h2><p class="slide-lead">{ch.lead}</p>
+        <div class="plate-grid">
+          <figure class="spin-plate"><svg viewBox="0 0 360 200" role="img" aria-label={ch.caption} set:html={conceptFigure(ch.slug)}></svg><figcaption>{ch.caption}</figcaption></figure>
+          <dl class="concept-terms">{ch.terms.map(([term, definition]) => <div><dt>{term}</dt><dd>{definition}</dd></div>)}</dl>
+        </div>
+      </section>
+      <section class="sheet" data-slide>
+        <small>原理与模型</small><h2>{ch.concept}</h2><div class="formula"><SpinFormula tex={ch.formula} /></div>
+        <ol class="model-steps">{ch.steps.map(line => <li>{line}</li>)}</ol>
+      </section>
+      <section class="sheet" data-slide>
+        <small>公式推导</small><h2>{notes.derivation.title}</h2>
+        <dl class="study-derivation">{notes.derivation.lines.map(([formula, explanation]) => <div><dt><SpinFormula tex={formula} /></dt><dd>{explanation}</dd></div>)}</dl>
+      </section>
+      <section class="sheet" data-slide>
+        <small>计算实例</small><h2>{notes.example.title}</h2><p>{notes.example.setup}</p>
+        <table class="study-table"><thead><tr><th>条件</th><th>计算</th><th>结果</th></tr></thead><tbody>{notes.example.rows.map(([condition, calculation, result]) => <tr><th scope="row">{condition}</th><td>{calculation}</td><td>{result}</td></tr>)}</tbody></table>
+        <p>{notes.example.takeaway}</p>
+      </section>
+      <section class="sheet" data-slide id="interactive">
+        <small>互动演示</small><h2>{ch.demo}</h2>
+        <div class="plate-grid instrument" data-demo={ch.slug} data-unit={unit}>
+          <figure class="spin-plate"><svg id="live-figure" viewBox="0 0 360 200" role="img" aria-label={ch.demoCaption} set:html={movingFigure(ch.slug, ch.initial)}></svg><figcaption>{ch.demoCaption}</figcaption></figure>
+          <div class="instrument-panel">
+            <div class="control-line"><label for="setting">{ch.parameter}</label><output for="setting" id="setting-value">{ch.initial}{ch.unit}</output></div>
+            <input id="setting" type="range" min={ch.min} max={ch.max} step={ch.step} value={ch.initial} data-suffix={ch.unit} disabled />
+            <div class="bounds"><span>{ch.min}{ch.unit}</span><span>{ch.max}{ch.unit}</span></div>
+            {readings(ch.slug, ch.initial).map(row => <div class="reading"><span>{row.label}</span><strong>{Number(row.value.toFixed(2))}{unit}</strong></div>)}
+            <noscript>启用 JavaScript 可调节参数。图中显示初始值。</noscript>
+          </div>
+        </div>
+      </section>
+      <section class="sheet" data-slide>
+        <small>状态对照</small><h2>{notes.comparison.title}</h2>
+        <div class="study-pair">{notes.comparison.states.map(([value, title, caption]) => <figure class="spin-plate"><svg role="img" aria-label={title} viewBox="0 0 360 200" set:html={movingFigure(ch.slug, value)}></svg><figcaption><strong>{title}</strong>{caption}</figcaption></figure>)}</div>
+      </section>
+      <section class="sheet" data-slide>
+        <small>实验读图</small><h2>{notes.evidence.title}</h2><dl class="concept-terms study-evidence">
+          <div><dt>测量对象</dt><dd>{notes.evidence.observed}</dd></div><div><dt>物理解释</dt><dd>{notes.evidence.inference}</dd></div><div><dt>实验条件</dt><dd>{notes.evidence.limit}</dd></div>
+        </dl>
+      </section>
+      <section class="sheet" data-slide><small>论文阅读</small><h2>从模型走进原文</h2>
+        {references.map(p => <div class="source-card"><small>{p.year} · {p.byline}</small><h3><a class="uline" href={spinPaperUrl(p.id)}>{p.guideTitle} →</a></h3><p>{p.finding}</p></div>)}
+      </section>
+    </div></div>
+    <nav class="spin-actions"><a class="uline" href={spinHome}>返回课程目录</a>{next && <a class="spin-button" href={`${spinHome}${next.slug}/`}>下一章 · {next.title} →</a>}</nav>
+    <dialog id="projector" aria-label={`${ch.title} · 放映`}><div class="projection-head"><span>第 {index+1} 章 · {ch.title}</span><button type="button" id="exit">退出放映 Esc</button></div><div id="stage"></div><nav class="projector-nav" aria-label="放映控制"><button id="prev" type="button">← 上一页</button><span id="position" role="status"></span><button id="next" type="button">下一页 →</button></nav></dialog>
+  </article>
+</Base>
+<script>
+  import { movingFigure } from '../../../lib/spin-figures.mjs';
+  import { readings } from '../../../lib/spin-models.mjs';
+  const demo = document.querySelector<HTMLElement>('[data-demo]')!;
+  const setting = document.querySelector<HTMLInputElement>('#setting')!;
+  setting.disabled = false;
+  setting.addEventListener('input', () => {
+    document.querySelector('#setting-value')!.textContent = setting.value + setting.dataset.suffix;
+    const result = readings(demo.dataset.demo, Number(setting.value));
+    document.querySelector('#live-figure')!.innerHTML = movingFigure(demo.dataset.demo, Number(setting.value));
+    demo.querySelectorAll('.reading').forEach((row, i) => {
+      row.querySelector('strong')!.textContent = Number(result[i].value.toFixed(2)) + demo.dataset.unit!;
+    });
+  });
+  const dialog = document.querySelector<HTMLDialogElement>('#projector')!;
+  const launcher = document.querySelector<HTMLButtonElement>('#present')!;
+  const deck = document.querySelector<HTMLElement>('#lecture')!;
+  const slides = Array.from(deck.querySelectorAll<HTMLElement>('[data-slide]'));
+  const prev = document.querySelector<HTMLButtonElement>('#prev')!;
+  const next = document.querySelector<HTMLButtonElement>('#next')!;
+  let page = 0;
+  function show(index: number) {
+    page = Math.max(0, Math.min(slides.length - 1, index));
+    slides.forEach((slide, i) => { slide.hidden = i !== page; });
+    prev.disabled = page === 0;
+    next.disabled = page === slides.length - 1;
+    document.querySelector('#position')!.textContent = `${page + 1} / ${slides.length}`;
+    dialog.scrollTop = 0;
+  }
+  launcher.hidden = false;
+  launcher.onclick = () => {
+    document.querySelector('#stage')!.append(deck);
+    show(0);
+    dialog.showModal();
+  };
+  prev.onclick = () => show(page - 1);
+  next.onclick = () => show(page + 1);
+  document.querySelector<HTMLButtonElement>('#exit')!.onclick = () => dialog.close();
+  dialog.onclose = () => {
+    document.querySelector('#lecture-home')!.append(deck);
+    slides.forEach(slide => { slide.hidden = false; });
+    launcher.focus();
+  };
+  dialog.addEventListener('keydown', (event) => {
+    if (event.target === setting) return;
+    if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+      event.preventDefault();
+      show(page + (event.key === 'ArrowRight' ? 1 : -1));
+    }
+  });
+</script>

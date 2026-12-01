@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import { libraryCollections, libraryDocuments } from '../../data/library';
+import { spinHome } from '../../data/spin-course';
 import '../../styles/library.css';
 
 const libraryNotes = await getCollection('library');
@@ -39,7 +40,8 @@ const kindFilters = [
 
       <div class="library-map" aria-label="按研究主题浏览资料库">
         <p class="library-map-caption mono-meta">A map of what I read</p>
-        <svg class="library-map-lines" viewBox="0 0 520 390" fill="none" aria-hidden="true">
+        <svg class="library-map-lines" viewBox="0 0 520 390" preserveAspectRatio="none" fill="none" aria-hidden="true">
+          <path d="M260 195V-25" />
           <path d="M259 193C201 165 156 123 112 79" />
           <path d="M267 197C330 176 380 136 421 93" />
           <path d="M260 207C252 259 225 301 188 335" />
@@ -50,18 +52,21 @@ const kindFilters = [
           <circle cx="88" cy="195" r="3" /><circle cx="432" cy="218" r="3" />
         </svg>
         <div class="library-map-core" aria-hidden="true"><span>K</span><small>LIBRARY</small></div>
-        {libraryCollections.map((collection, index) => (
-          <button
-            class={`library-map-node library-map-node-${index + 1}`}
-            type="button"
-            data-library-collection={collection.slug}
-            aria-label={`浏览${collection.title}，共 ${collection.count} 份资料`}
-          >
-            <span class="library-node-index">0{index + 1}</span>
-            <strong>{collection.title}</strong>
-            <small>{collection.english} · {collection.count}</small>
-          </button>
-        ))}
+        {libraryCollections.map((collection, index) => {
+          const isCourse = collection.slug === 'spintronics';
+          const Node = isCourse ? 'a' : 'button';
+          return (
+            <Node
+              class={`library-map-node library-map-node-${index + 1}`}
+              {...(isCourse ? { href: spinHome } : { type: 'button', 'data-library-collection': collection.slug })}
+              aria-label={`${isCourse ? '进入' : '浏览'}${collection.title}，共 ${collection.count} 份资料`}
+            >
+              <span class="library-node-index">0{index + 1}</span>
+              <strong>{collection.title}</strong>
+              <small>{collection.english} · {collection.count}</small>
+            </Node>
+          );
+        })}
         <span class="library-map-note">点击主题，进入对应书架</span>
       </div>
     </div>
@@ -101,7 +106,7 @@ const kindFilters = [
             <span><em>0{index + 1}</em>{collection.title}</span><i></i><small>{collection.count}</small>
           </button>
         ))}
-        <p class="library-rail-note">文件保留原始格式；Markdown 笔记可直接在站内阅读。</p>
+        <p class="library-rail-note">附件保留原始格式。课程专题支持站内演示，自旋专题论文提供中文解读与 DOI 原文链接。</p>
       </aside>
 
       <div class="library-results-wrap">
