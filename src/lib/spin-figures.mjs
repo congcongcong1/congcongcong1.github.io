@@ -15,6 +15,14 @@ function gate(x, name) {
 }
 export function conceptFigure(id) {
   switch (id) {
+    case 'spin-transport':
+      return block(22,112,316,24,'#29564e') + text(180,161,'非磁金属通道')
+        + block(95,71,38,41,'#67553c',gold) + block(217,71,38,41,'#395c53',mint)
+        + text(114,61,'注入极') + text(236,61,'探测极')
+        + path('M114 71 V29 H37 V111',gold) + arrow(114,85,114,107,gold)
+        + arrow(99,124,52,124,gold) + text(70,23,'电流源 I',gold)
+        + path('M236 71 V29 H323 V112',mint) + text(277,23,'电压表 V',mint)
+        + line(146,124,219,124,mint,2,'4 3');
     case 'measurement':
       return block(18,85,45,34,'#39544a') + text(40,148,'银原子源') + line(63,102,165,102,gold,2) + block(136,44,65,30,'#315d55') + block(136,132,65,30,'#315d55') + text(168,64,'N')+ text(168,152,'S') + path('M152 102 Q208 102 290 61 M152 102 Q208 102 290 143',gold) + line(294,39,294,163,mint,4) + circle(291,61,5,gold) + circle(291,143,5,gold) + text(302,185,'接收屏');
     case 'phase':
@@ -48,7 +56,7 @@ function junctionFigure(angle) {
   const [conductance] = readings('tunneling', angle);
   return block(35,45,111,88,'#29564e') + block(158,45,37,88,'#544932',gold) + block(206,45,111,88,'#29564e')
     + arrow(91,89,91,56,mint) + arrow(261,89,261 + 33*Math.sin(theta),89 - 33*Math.cos(theta),gold)
-    + text(91,158,'参考层') + text(176,158,'势垒') + text(261,158,'自由层')
+    + text(91,158,'参考层') + text(176,158,'绝缘势垒') + text(261,158,'自由层')
     + line(86,181,273,181,mint,6*conductance.value) + path('M271 175l10 6 -10 6z',mint,1,mint);
 }
 function echoDial(center, phases, label) {
@@ -61,6 +69,15 @@ function echoDial(center, phases, label) {
 }
 export function movingFigure(id, value) {
   const radians = value*Math.PI/180;
+  if (id === 'spin-transport') {
+    const x = length => 46 + 90 * length;
+    const y = length => 150 - readings(id, length)[0].value;
+    const curve = Array.from({length: 61}, (_, i) => `${i ? 'L' : 'M'}${x(i/20)} ${y(i/20)}`).join(' ');
+    return line(46,40,46,150) + line(46,150,323,150) + path(curve,mint,3)
+      + text(117,29,'归一化非局域信号') + text(25,54,'1') + text(25,154,'0')
+      + [0,1,2,3].map(n => text(x(n),168,n)).join('') + text(180,190,'电极间距 L/λ')
+      + line(x(value),150,x(value),y(value),gold,2,'3 3') + circle(x(value),y(value),5,gold);
+  }
   if (id === 'grover') {
     const bars = groverAmplitudes(value).map((a,i) => {
       const x = 68 + i * 74;

@@ -4,17 +4,21 @@ import { chapters, spinHome, spinPaperUrl } from '../../../data/spin-course';
 import papers from '../../../data/spin-papers.json';
 import '../../../styles/spin-course.css';
 ---
-<Base title="自旋电子学概论 · 资料库" description="从自旋测量与量子计算学起，通过交互课件和经典实验认识自旋。">
+<Base title="自旋电子学概论 · 资料库" description="探索自旋输运、磁性器件与单自旋操控，通过交互课件和经典实验认识自旋电子学。">
   <article class="wrap spin">
     <a class="crumb" href="/library/">← 资料库</a>
     <header class="spin-cover">
       <div><small>SPINTRONICS / 自编课程讲义</small><h1>自旋电子学概论</h1>
-      <p>从银原子束的分裂出发，沿着测量、叠加与纠缠学习量子计算，再走进量子点与磁性器件。全套 {chapters.length} 章课件配有实验示意图、可拖动的物理模型和经典论文解读。</p>
-      <div class="spin-actions"><a class="spin-button" href={`${spinHome}${chapters[0].slug}/`}>进入第一章 →</a><a class="uline" href="#papers">阅读经典论文 ↓</a></div></div>
-      <figure class="sphere-figure"><svg viewBox="0 0 290 235" role="img" aria-label="布洛赫球。北极对应零态，南极对应一态，赤道上的加态沿正 x 方向。">
-        <g fill="none" stroke="currentColor"><circle cx="142" cy="117" r="78"/><ellipse cx="142" cy="117" rx="78" ry="22" stroke-dasharray="3 4"/><path d="M142 28v177 M72 147l144-61" stroke-dasharray="4 4"/></g>
-        <path d="M142 117l-58 24 9-10m-9 10 13 2" fill="none" stroke="#f8cb78" stroke-width="3"/><g fill="#f8cb78"><circle cx="142" cy="39" r="4"/><circle cx="142" cy="195" r="4"/></g>
-        <g fill="currentColor" font-family="monospace" font-size="15"><text x="135" y="22">|0⟩</text><text x="135" y="220">|1⟩</text><text x="41" y="155">|+⟩</text></g></svg><figcaption>布洛赫球 · 单比特纯态</figcaption></figure>
+      <p>一颗电子的自旋怎样被操控？两层磁体的相对方向，又怎样变成电表上的读数？沿两条主线，从测量与输运走到量子点和磁存储。</p>
+      <div class="spin-actions"><a class="spin-button" href={`${spinHome}tunneling/#interactive`}>演示磁存储读写 →</a><a class="uline" href="#chapters">浏览 {chapters.length} 章课件 ↓</a></div></div>
+      <nav id="course-map" class="course-map" aria-label="自旋电子学概览图">
+        <small>自旋电子学概览图</small>
+        <a class="map-root" href={`${spinHome}measurement/`}>电子自旋与测量</a>
+        <div class="map-branches">
+          <section><h2>输运与磁性器件</h2><a href={`${spinHome}spin-transport/`}>极化、注入与扩散</a><a href={`${spinHome}magnetoresistance/`}>巨磁阻 · GMR</a><a href={`${spinHome}tunneling/`}>磁隧道结 · MTJ</a><a href={`${spinHome}tunneling/#interactive`}>磁存储读写</a></section>
+          <section><h2>操控与量子信息</h2><a href={`${spinHome}phase/`}>叠加与相位</a><a href={`${spinHome}quantum-dot/`}>量子点自旋比特</a><a href={`${spinHome}spin-echo/`}>相干与回波</a><a href={`${spinHome}entanglement/`}>双比特纠缠</a></section>
+        </div>
+      </nav>
     </header>
     <section class="spin-section" aria-labelledby="chapters"><h2 id="chapters">章节课件</h2><div class="chapter-list">{chapters.map((chapter, i) => <a href={`${spinHome}${chapter.slug}/`}><span class="chapter-num">{String(i + 1).padStart(2,'0')}</span><div><small>{chapter.topic}</small><h3>{chapter.title}</h3><p>{chapter.lead}</p></div><span aria-hidden="true">→</span></a>)}</div></section>
     <section class="spin-section" aria-labelledby="papers">

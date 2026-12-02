@@ -53,6 +53,17 @@ const next = chapters[index + 1];
             <noscript>启用 JavaScript 可调节参数。图中显示初始值。</noscript>
           </div>
         </div>
+        {ch.slug === 'tunneling' && <div class="cell-demo">
+          <h3>一位磁存储单元怎样读写？</h3>
+          <svg class="cell-circuit" viewBox="0 0 410 50" role="img" aria-label="位线、磁隧道结、由字线控制的选择晶体管和源线串联">
+            <g fill="none" stroke="currentColor"><path d="M35 25h43m68 0h40m121 0h50"/><rect x="78" y="9" width="68" height="32" rx="4"/><rect x="186" y="9" width="121" height="32" rx="4"/></g>
+            <g fill="currentColor" text-anchor="middle" font-size="14"><text x="17" y="30">位线</text><text x="112" y="30">磁隧道结</text><text x="247" y="30">字线控制的选管</text><text x="378" y="30">源线</text></g>
+          </svg>
+          <p>在自旋转移力矩磁存储中，选通晶体管后，方向合适的写入脉冲可翻转自由层。这里将写入简化为切换两个稳定端点，约定平行低阻存 0，反平行高阻存 1。读出时施加相同的小电流，以结电压区分两态。</p>
+          <div class="spin-actions" id="cell-controls" hidden><button class="spin-button" data-write="0">写入 0</button><button class="spin-button" data-write="180">写入 1</button><button class="spin-button" id="cell-read">小电流读出</button></div>
+          <output id="cell-result" aria-live="polite"></output>
+          <a class="uline" href={spinPaperUrl('moodera')}>查看 Moodera 等人的磁阻实验 →</a>
+        </div>}
       </section>
       <section class="sheet" data-slide id="comparison">
         <small>状态对照</small><h2>{notes.comparison.title}</h2>
@@ -85,6 +96,24 @@ const next = chapters[index + 1];
       row.querySelector('strong')!.textContent = Number(result[i].value.toFixed(2)) + demo.dataset.unit!;
     });
   });
+  const cell = document.querySelector<HTMLOutputElement>('#cell-result');
+  if (cell) {
+    const stateLabel = () => setting.value === '0' ? '平行 · 低阻' : setting.value === '180' ? '反平行 · 高阻' : '中间角度 · 可用写入按钮选择稳定态';
+    cell.value = stateLabel();
+    setting.addEventListener('input', () => { cell.value = stateLabel(); });
+    document.querySelector<HTMLElement>('#cell-controls')!.hidden = false;
+    document.querySelectorAll<HTMLButtonElement>('[data-write]').forEach(button => {
+      button.onclick = () => {
+        setting.value = button.dataset.write!;
+        setting.dispatchEvent(new Event('input'));
+      };
+    });
+    document.querySelector<HTMLButtonElement>('#cell-read')!.onclick = () => {
+      if (setting.value === '0') cell.value = '读出 0 · 平行低阻，相同读电流下结电压较低。';
+      else if (setting.value === '180') cell.value = '读出 1 · 反平行高阻，相同读电流下结电压较高。';
+      else cell.value = stateLabel();
+    };
+  }
   const dialog = document.querySelector<HTMLDialogElement>('#projector')!;
   const launcher = document.querySelector<HTMLButtonElement>('#present')!;
   const deck = document.querySelector<HTMLElement>('#lecture')!;

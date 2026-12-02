@@ -37,11 +37,11 @@ const data = payload as unknown as {
 };
 
 export const libraryGeneratedAt = data.generatedAt;
-const course = { slug: 'spintronics', title: '自旋电子学概论', english: 'Spintronics', description: '从自旋测量、量子计算到磁性器件的章节课件与经典论文。' };
+const course = { slug: 'spintronics', title: '自旋电子学概论', english: 'Spintronics', description: '从自旋输运与磁性器件，到单自旋操控与量子信息的交互课件与经典论文。' };
 const courseEntries: LibraryDocument[] = [
   ...chapters.map((chapter, index) => ({
     id: `spin-${chapter.slug}`, title: `第 ${index + 1} 章 · ${chapter.title}`, kind: 'slides' as const,
-    format: '交互课件', description: chapter.lead, tags: [course.title, '量子计算', chapter.topic, chapter.demo],
+    format: '交互课件', description: chapter.lead, tags: [course.title, chapter.topic, chapter.demo],
     url: `${spinHome}${chapter.slug}/`, readerUrl: `${spinHome}${chapter.slug}/`, action: '进入课件',
     size: '站内课件', extension: 'WEB', fileName: chapter.concept,
   })),

@@ -6,6 +6,16 @@ interface Study {
   evidence: { title: string; observed: string; inference: string; limit: string };
 }
 export const study: Record<string, Study> = {
+  'spin-transport': {
+    derivation: { title: '从稳态扩散方程得到一个长度尺度', lines: [
+      [String.raw`D\,\partial_x^2\Delta\mu=\Delta\mu/\tau_s`, '在均匀的一维通道中，扩散补充局部自旋积累，自旋弛豫以特征时间 τs 消耗它。'],
+      [String.raw`\lambda=\sqrt{D\tau_s}`, '扩散系数 D 的量纲是面积除以时间，乘上弛豫时间再开方就得到长度。'],
+      [String.raw`\Delta\mu(x)=\Delta\mu(0)e^{-x/\lambda}`, '要求远离注入端的积累趋于零，就选出衰减解。弱扰动探测条件下，电压信号与局部积累成正比。']] },
+    example: { title: '把探测极移远一个扩散长度', setup: '为便于估算，假设 λ = 400 nm，并用外推到零间距的信号作归一化。', rows: [
+      ['L = 200 nm','exp(−0.5)','60.7%'], ['L = 400 nm','exp(−1)','36.8%'], ['L = 800 nm','exp(−2)','13.5%']], takeaway: '每增加一个 λ，信号都会降为此前的约 37%。示例参数用于说明距离标度。' },
+    comparison: { title: '在同一条衰减曲线上比较两处读数', states: [[0.5,'近端 · L = 0.5λ','自旋积累仍保留约六成。'],[2,'远端 · L = 2λ','相同接触条件下只剩约一成四。']] },
+    evidence: { title: '把电压表的两端与注入电流回路分别找出来', observed: 'Jedema 等人在全金属横向自旋阀上，记录非局域电压对两铁磁电极相对磁化方向的响应。', inference: '感测回路位于主电流路径之外。比较两种磁化排列的信号，可以探测到达第二个电极附近的自旋积累。', limit: '接触电阻、自旋吸收和器件几何都会影响幅值。图中的理想指数曲线用于比较间距，零间距只作外推归一化。' },
+  },
   measurement: {
     derivation: { title: '从态的投影得到两个出口的概率', lines: [
       [String.raw`\lvert\uparrow_{\theta}\rangle=\cos(\theta/2)\lvert0\rangle+\sin(\theta/2)\lvert1\rangle`, '取测量轴在 xz 平面内。从 z 轴转过 θ 后，新基态在原基底上的两个系数由半角决定。'],

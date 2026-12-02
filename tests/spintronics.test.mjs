@@ -42,3 +42,8 @@ test('one Grover iteration finds the sole marked item among four', () => {
   assert.deepEqual(values('grover', 1), [100, 0]);
   assert.deepEqual(values('grover', 2), [25, 75]);
 });
+test('nonlocal spin signal falls to 1/e per diffusion length', () => {
+  assert.deepEqual(values('spin-transport', 0), [100]);
+  assert.deepEqual(values('spin-transport', 1), [36.79]);
+  assert.deepEqual(values('spin-transport', 3), [4.98]);
+});

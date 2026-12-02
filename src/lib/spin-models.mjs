@@ -15,6 +15,7 @@ export function readings(id, setting) {
   const row = (label, value) => ({ label, value });
   const pair = (a, b, probability) => [row(a, probability * 100), row(b, (1 - probability) * 100)];
   switch (id) {
+    case 'spin-transport': return [row('非局域信号 / 零间距外推值', 100 * Math.exp(-setting))];
     case 'measurement': return pair('沿测量轴 ↑', '沿测量轴 ↓', Math.cos(angle / 2) ** 2);
     case 'phase': return [row('沿 Z 测得 0', 50), row('沿 X 测得 +', 50 * (1 + Math.cos(angle)))];
     case 'entanglement': return [row('两端沿 Z 同号', 100), row('两端沿 X 同号', (100 + setting) / 2)];
