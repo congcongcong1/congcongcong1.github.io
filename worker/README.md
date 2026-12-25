@@ -1,9 +1,17 @@
-# 「小聪」对话代理（Kimi API 密钥的保险柜）
+# 「小聪」对话代理
 
 网站是 GitHub Pages 纯静态托管，**API 密钥绝对不能出现在仓库里**——任何人打开 DevTools 就能扒走你的 key 拿去反代刷额度。
-所以架构是：前端 → 对话代理（密钥只存在服务端环境变量里）→ Kimi API。
+所以架构是：前端 → 阿里云函数计算 `xiaocong-chat` → 模型服务。
 
-## 当前部署状态（2026-09-23）
+## 阿里云 FC 切换模型服务
+
+`worker/fc/index.js` 默认用 Kimi。选择 Responses 时，在 FC 服务端设置 `AI_PROVIDER=responses`、`RESPONSES_BASE_URL`（HTTPS，含 `/v1`，不含 `/responses`）、`RESPONSES_MODEL` 和 `RESPONSES_API_KEY`。不要上传整个 Codex 配置、登录凭据或额外认证头。优先使用小聪专用且有独立额度的密钥。切回 `AI_PROVIDER=kimi` 时保留原 `KIMI_API_KEY` 和 `MODEL`，不自动跨供应商重试。
+
+切换会将消息、图片、站内摘录和服务端人格提示发送到所选服务。Responses 请求带 `store: false`，不代表中转服务不记录请求。上线前核实服务商数据政策和公开使用权限。可用 `node --test tests/xiaocong.test.mjs` 做无密钥测试。GitHub Pages 不会部署 FC；更新函数时保留留言板、OSS 和人格配置。
+
+FC 的 Responses 输出上限为 1024 tokens。聊天采用 60 秒滑动窗口，默认每 IP 3 次、每实例共 15 次，分别由 `RATE_LIMIT_PER_MIN`、`GLOBAL_RATE_LIMIT_PER_MIN` 控制。留言板独立计数。扩容或冷启动会产生新的计数窗口，不能替代上游账户的预算限制。
+
+## 旧版 Kimi 配置（2026-09-23）
 
 - 当前站点配置指向阿里云函数计算代理（`worker/fc/index.js`）；Cloudflare Worker（`worker/src/index.js`）保留为备用实现。
 - 两个代理都从服务端环境变量读取 `KIMI_API_KEY`，不要把密钥写入仓库。
@@ -26,7 +34,7 @@
 |---|---|
 | Secret 存储 | `KIMI_API_KEY` 用 `wrangler secret put` 写入，只存在于 Cloudflare 服务端，git、前端、构建产物里都没有 |
 | Origin 白名单 | 仅接受允许的浏览器来源；无 Origin 请求也返回 403。Origin 可由非浏览器客户端伪造，不能当身份认证 |
-| 限流 | 默认每 IP 12 次/分钟、每实例总计 60 次/分钟；两者均可用环境变量调整，超限 429。实例内存限流不能替代平台级配额或 WAF |
+| 限流 | 超限返回 429。实例内存限流不能替代平台级配额或 WAF |
 | 入参清洗 | 最多带 12 条历史、单条文本 ≤2000 字、图片只放行 http(s) 或 image base64 dataURL 且 ≤4 张、前端塞的 `system` 消息全部丢弃 |
 | 输出封顶 | `max_tokens` 默认 8192（`MAX_TOKENS` 可调） |
 | 系统提示词 | 只在 Worker 服务端拼接，前端拿不到、改不了 |

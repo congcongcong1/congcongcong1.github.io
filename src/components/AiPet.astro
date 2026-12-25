@@ -2,7 +2,7 @@
 // 「小聪」— Kaiser 的 AI 数字分身：悬浮在主页角落的小生物，点击打开对话面板。
 // 形象：手绘感 SVG 团状小生物（层叠有机形体 + 平面填色），眼睛跟随光标、随机眨眼，
 // 待机时轻轻漂浮；对话时嘴巴开合。
-// 模式：data-endpoint 为空走本地离线人格；接入 Worker 后走 Kimi 真身。
+// data-endpoint 为空时只使用本地检索。
 import { SITE } from '../site.config';
 ---
 
@@ -83,7 +83,7 @@ import { SITE } from '../site.config';
     <div class="aipet-scope" id="aipet-scope" hidden><span id="aipet-scope-label"></span><button id="aipet-scope-exit" type="button">退出本页</button></div>
     <div class="aipet-msgs" id="aipet-msgs" aria-live="polite"></div>
     <div class="aipet-chips" id="aipet-chips"></div>
-    <p class="aipet-privacy">本机保存历史；在线消息和图片发给 Kimi，站点可能记录问答与 IP。清空仅删除本机记录。</p>
+    <p class="aipet-privacy">在线消息、图片与相关摘录会发送至第三方模型服务。站点可能记录问答与 IP，清空仅删除本机记录。</p>
     <div class="aipet-attach" id="aipet-attach" hidden></div>
     <form class="aipet-form" id="aipet-form">
       <input type="file" id="aipet-file" multiple hidden
@@ -595,7 +595,7 @@ import { searchIndex } from '../lib/site-search';
   }
   async function addPendingFile(file) {
     if (pendingImages.length + pendingFiles.length >= MAX_ATTACH) return;
-    // PDF：浏览器本地提取文字（≤5MB），把文本作为附件发给 Kimi
+    // PDF：浏览器本地提取文字（≤5MB），把文本作为附件发送
     if (/\.pdf$/i.test(file.name)) {
       if (file.size > 5 * 1024 * 1024) { addMsg('PDF 太大啦，我只吃得下 5MB 以内的🥲', 'bot'); return; }
       try {
@@ -781,7 +781,7 @@ import { searchIndex } from '../lib/site-search';
       online = r.ok;
       contextSupported = Number(r.headers.get('x-xiaocong-context')) || 0;
     } catch (e) { online = false; contextSupported = 0; }
-    setStatus(online ? '数字分身 · Kimi 在线' : '数字分身 · 离线模式');
+    setStatus(online ? '数字分身 · 服务已连接' : '数字分身 · 离线模式');
   }
 
   // 组装发给 Worker 的消息体：有图片时用多模态 parts
@@ -793,8 +793,8 @@ import { searchIndex } from '../lib/site-search';
     return { role: 'user', content: parts };
   }
 
-  /* ============ 发送：优先走 Worker 代理（Kimi），失败回退本地 ============ */
-  async function askKimi(userMsg, hits) {
+  /* ============ 发送：优先走站点代理，失败回退本地 ============ */
+  async function askOnline(userMsg, hits) {
     // 8 秒超时：代理不可达（如部分地区访问不了）时快速回退本地人格，不让用户干等
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), 8000);
@@ -832,26 +832,34 @@ import { searchIndex } from '../lib/site-search';
       const reply = addMsg('', 'bot');
       const reader = res.body.getReader();
       const dec = new TextDecoder();
-      let buf = '', full = '';
-      for (;;) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        buf += dec.decode(value, { stream: true });
-        const lines = buf.split('\n');
-        buf = lines.pop();
-        for (const line of lines) {
-          if (!line.startsWith('data:')) continue;
-          const payload = line.slice(5).trim();
-          if (payload === '[DONE]') continue;
-          try {
-            const delta = JSON.parse(payload).choices?.[0]?.delta?.content || '';
-            full += delta;
-            reply.innerHTML = esc(fixEmoji(full));
-            msgs.scrollTop = msgs.scrollHeight;
-          } catch (e) {}
+      let buf = '', full = '', completed = false;
+      try {
+        for (;;) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buf += dec.decode(value, { stream: true });
+          const lines = buf.split('\n');
+          buf = lines.pop();
+          for (const line of lines) {
+            if (!line.startsWith('data:')) continue;
+            const payload = line.slice(5).trim();
+            if (payload === '[DONE]') { completed = true; continue; }
+            const event = JSON.parse(payload);
+            if (event.error) throw new Error('stream failed');
+            const delta = event.choices?.[0]?.delta?.content;
+            if (typeof delta === 'string') {
+              full += delta;
+              reply.innerHTML = esc(fixEmoji(full));
+              msgs.scrollTop = msgs.scrollHeight;
+            }
+          }
         }
+        if (!completed || !full.trim()) throw new Error('incomplete stream');
+      } catch (error) {
+        reply.closest('.msg-row')?.remove();
+        reader.cancel().catch(() => {});
+        throw error;
       }
-      if (!full.trim()) { reply.closest('.msg-row').remove(); throw new Error('empty stream'); }
       return { text: full, rendered: true };
     }
     const data = await res.json();
@@ -906,7 +914,7 @@ import { searchIndex } from '../lib/site-search';
       if (scopedKind === 'library' && !hits.length) {
         reply = '暂时没有匹配的馆藏摘录，可以换成章节名称、论文标题或公式中的术语再查。';
       } else if (endpoint && online) {
-        const r = await askKimi(userMsg, hits);
+        const r = await askOnline(userMsg, hits);
         reply = r.text; rendered = r.rendered;
         if (!reply.trim()) throw new Error('empty');
       } else {
@@ -932,7 +940,7 @@ import { searchIndex } from '../lib/site-search';
       addSources(hits);
       history.push({ role: 'assistant', content: reply });
       saveHistory();
-      setStatus(online ? '数字分身 · Kimi 在线' : '数字分身 · 离线模式');
+      setStatus(online ? '数字分身 · 服务已连接' : '数字分身 · 离线模式');
       sending = false;
       sendBtn.disabled = false;
     }, wait);
