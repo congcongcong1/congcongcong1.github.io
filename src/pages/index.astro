@@ -1,6 +1,5 @@
 ---
 import Base from '../layouts/Base.astro';
-import LabFeature from '../components/LabFeature.astro';
 import Globe from '../components/Globe.astro';
 import HeroIcons from '../components/HeroIcons.astro';
 import LangIcon from '../components/LangIcon.astro';
@@ -24,7 +23,6 @@ const fmt = (d: Date, monthOnly = false) => `${d.getUTCFullYear()}.${String(d.ge
 const featured = [
   { href: '/notes/photography-composition/', kind: '读一篇笔记', title: '把日常，拍得好看一点', description: '六种构图方法，下次举起手机时就能试试。', number: '01', symbol: '↗' },
   { href: '/shelf/game-pragmata/', kind: '翻一格拾光', title: '游戏里的另一种生活', description: '从《识质存在》开始，聊聊让我舍不得退出的世界。', number: '02', symbol: '✳' },
-  { href: '/projects/bittalking/', kind: '认识一个项目', title: '让交流，自然靠近', description: '来看看我们实验室正在做的 BitTalking。', number: '03', symbol: '↔' },
 ];
 const listening = shelf.filter(e => e.data.kind === '音乐' && e.data.status === '在听').sort((a,b) => b.data.date.valueOf() - a.data.date.valueOf())[0];
 
@@ -55,7 +53,7 @@ const listening = shelf.filter(e => e.data.kind === '音乐' && e.data.status ==
           <a class="entry" href="/projects/">
             <span class="entry-no mono-meta">02</span>
             <span class="entry-title">项目</span>
-            <span class="entry-sub">实验室与个人实践</span>
+            <span class="entry-sub">开源与个人实践</span>
             <svg class="card-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg>
           </a>
           <a class="entry" href="/library/">
@@ -104,13 +102,10 @@ const listening = shelf.filter(e => e.data.kind === '音乐' && e.data.status ==
       <div class="now-heading"><p class="mono-meta"><span class="live-dot"></span> A little update</p><h2 id="now-title">此时<span class="about-marker">此刻</span></h2><p>小屋里的几条近况</p></div>
       <div class="now-items">
         <a href="/about/"><span class="now-label">在探索</span><strong>视频编码与强化学习</strong><span>研究方向与关于我 ↗</span></a>
-        <a href="/projects/bittalking/"><span class="now-label">在实验室</span><strong>BitTalking</strong><span>把消息与音视频通话带进日常 ↗</span></a>
         {listening && <a href={`/shelf/${listening.id}/`}><span class="now-label">拾光 · 在听</span><strong>《{listening.data.title}》</strong><span>{listening.data.alt} · 翻翻我的歌单 ↗</span></a>}
       </div>
     </div>
   </section>
-
-  <section class="wrap home-section" aria-label="实验室项目推荐"><LabFeature /></section>
 
   <!-- ================= 最近更新 ================= -->
   <section class="wrap" id="recent" style="padding-bottom: clamp(3rem, 7vw, 5rem);">

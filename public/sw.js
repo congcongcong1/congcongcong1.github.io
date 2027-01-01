@@ -1,6 +1,6 @@
 // PWA Service Worker：预缓存核心页面，离线可访问
 // 策略：HTML 网络优先；带 hash 的构建资源缓存优先；其他静态资源后台更新。
-const CACHE = 'zicongluo-v11';
+const CACHE = 'zicongluo-v12';
 const PRECACHE = [
   '/',
   '/notes/',
