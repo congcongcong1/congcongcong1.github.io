@@ -59,7 +59,7 @@ self.addEventListener('fetch', (e) => {
   // 带 hash 的构建资源直接复用；其他静态资源在返回缓存后后台更新。
   e.respondWith(
     caches.match(req).then((hit) => {
-      if (hit && path.startsWith('/_astro/')) return hit;
+      if (hit && (path.startsWith('/_astro/') || path.startsWith('/shelf/previews/'))) return hit;
       const update = fetch(req).then((res) => {
         if (res.ok) {
           const clone = res.clone();

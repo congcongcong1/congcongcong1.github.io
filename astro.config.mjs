@@ -8,7 +8,7 @@ export default defineConfig({
   site: 'https://zicongluo.cn',
   integrations: [sitemap({
     // OG 分享卡片与搜索索引是资源端点，不是内容页，不进 sitemap
-    filter: (page) => !page.includes('/og/') && !page.includes('/site-index.json'),
+    filter: (page) => !page.includes('/og/') && !page.includes('/shelf/previews/') && !page.includes('/site-index.json'),
   })],
   markdown: {
     rehypePlugins: [rehypeSlug],

@@ -33,18 +33,17 @@
     }
 
     let orbs: Orb[] = [];
-    let w = 0, h = 0, dpr = 1;
+    let w = 0, h = 0;
     let raf = 0;
     let running = false;
     let time = Math.random() * 100;
     let mx = 0, tmx = 0, my = 0, tmy = 0;
 
-    function makeSprite(r: number, c: [number, number, number]): HTMLCanvasElement {
+    function makeSprite(c: [number, number, number]): HTMLCanvasElement {
       const s = document.createElement('canvas');
-      const pad = Math.ceil(r * 0.35);
-      s.width = s.height = (r + pad) * 2;
+      s.width = s.height = 256;
       const g = s.getContext('2d')!;
-      const grad = g.createRadialGradient(s.width / 2, s.height / 2, 0, s.width / 2, s.height / 2, r + pad);
+      const grad = g.createRadialGradient(128, 128, 0, 128, 128, 128);
       grad.addColorStop(0, `rgba(${c[0]},${c[1]},${c[2]},1)`);
       grad.addColorStop(0.55, `rgba(${c[0]},${c[1]},${c[2]},0.35)`);
       grad.addColorStop(1, `rgba(${c[0]},${c[1]},${c[2]},0)`);
@@ -54,15 +53,16 @@
     }
 
     function resize() {
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      if (w === parent.clientWidth && h === parent.clientHeight) return;
       w = parent.clientWidth;
       h = parent.clientHeight;
-      canvas.width = w * dpr;
-      canvas.height = h * dpr;
-      canvas.style.width = w + 'px';
-      canvas.style.height = h + 'px';
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (!w || !h) return;
+      // Soft gradients need no retina backing store, especially on long shelf pages.
+      canvas.width = Math.min(768, Math.ceil(w / 2));
+      canvas.height = Math.min(2048, Math.ceil(h / 2));
+      ctx.setTransform(canvas.width / w, 0, 0, canvas.height / h, 0, 0);
       seed();
+      if (reduced) frame();
     }
 
     function seed() {
@@ -71,7 +71,7 @@
         { bx: 0.12, by: 0.10, r: base * 0.38, ax: 60, ay: 40, sx: 0.11, sy: 0.09, px: 0.0, py: 2.1, ci: 0, alpha: 0.055 },
         { bx: 0.88, by: 0.38, r: base * 0.46, ax: 70, ay: 50, sx: 0.08, sy: 0.12, px: 1.4, py: 0.6, ci: 2, alpha: 0.05 },
         { bx: 0.30, by: 0.85, r: base * 0.40, ax: 55, ay: 45, sx: 0.10, sy: 0.08, px: 3.1, py: 4.0, ci: 3, alpha: 0.045 },
-      ].map((o) => ({ ...o, sprite: makeSprite(o.r, PALETTE[o.ci]) }));
+      ].map((o) => ({ ...o, sprite: makeSprite(PALETTE[o.ci]) }));
     }
 
     let lastPaint = 0;
@@ -93,7 +93,8 @@
         const ox = o.bx * w + (reduced ? 0 : Math.sin(time * o.sx + o.px) * o.ax) - mx * 22;
         const oy = o.by * h + (reduced ? 0 : Math.cos(time * o.sy + o.py) * o.ay) - my * 16;
         ctx.globalAlpha = Math.min(o.alpha * boost, 0.14);
-        ctx.drawImage(o.sprite, ox - o.sprite.width / 2, oy - o.sprite.height / 2);
+        const radius = o.r * 1.35;
+        ctx.drawImage(o.sprite, ox - radius, oy - radius, radius * 2, radius * 2);
       }
       ctx.globalAlpha = 1;
       ctx.globalCompositeOperation = 'source-over';
@@ -112,7 +113,7 @@
       cancelAnimationFrame(raf);
     }
 
-    window.addEventListener('resize', resize, { passive: true });
+    new ResizeObserver(resize).observe(parent);
     window.addEventListener('mousemove', (e) => {
       tmx = (e.clientX / window.innerWidth - 0.5) * 2;
       tmy = (e.clientY / window.innerHeight - 0.5) * 2;
@@ -129,6 +130,5 @@
     });
 
     resize();
-    if (reduced) frame();
   }
 </script>

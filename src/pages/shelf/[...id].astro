@@ -2,6 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import DustCanvas from '../../components/DustCanvas.astro';
 import { getCollection, render } from 'astro:content';
+import { shelfImage } from '../../lib/shelf-images';
 
 export async function getStaticPaths() {
   const all = await getCollection('shelf');
@@ -11,6 +12,7 @@ export async function getStaticPaths() {
 const { entry } = Astro.props;
 const { Content } = await render(entry);
 const d = entry.data;
+const gallery = await Promise.all(d.images.map(shelfImage));
 const fmt = (dt: Date) => `${dt.getFullYear()} 年 ${dt.getMonth() + 1} 月 ${dt.getDate()} 日`;
 const isNow = ['在看', '在听', '在玩', '想去'].includes(d.status);
 const askTarget = d.kind === '书' ? '这本书' : d.kind === '音乐' ? '这首歌' : d.kind === '旅行' ? '这座城' : '这部';
@@ -59,8 +61,12 @@ const askTarget = d.kind === '书' ? '这本书' : d.kind === '音乐' ? '这首
     <section class="wrap" style="padding-top: clamp(2rem, 5vw, 3rem); padding-bottom: clamp(3rem, 8vw, 6rem);">
       {d.images.length > 0 && (
         <div class:list={['travel-gallery', { 'wide-stills': d.kind === '英剧' }]}>
-          {d.images.map((src) => (
-            <img src={src} alt={`${d.title}的照片`} loading="lazy" decoding="async" />
+          {d.images.map((src, i) => (
+            <img src={gallery[i]?.variants[0].url ?? src} srcset={gallery[i]?.srcset}
+              sizes={gallery[i] && (i === 0 ? 'min(90vw, 960px)' : '(max-width: 720px) 90vw, min(44vw, 470px)')}
+              width={gallery[i]?.width} height={gallery[i]?.height}
+              alt={`${d.title}的照片 ${i + 1}`} loading={i === 0 ? 'eager' : 'lazy'}
+              fetchpriority={i === 0 ? 'high' : 'low'} decoding="async" />
           ))}
         </div>
       )}
