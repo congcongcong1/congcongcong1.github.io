@@ -1276,6 +1276,7 @@ body.night .shelf-stats-tag { color: rgba(242, 229, 216, 0.55); }
 }
 .shelf-card[data-kind="韩剧"] { --kind-color: #a394c2; }
 .shelf-card[data-kind="美剧"] { --kind-color: #c45a4e; }
+.shelf-card[data-kind="英剧"] { --kind-color: #618996; }
 .shelf-card[data-kind="电影"] { --kind-color: #a9c0dc; }
 .shelf-card[data-kind="书"] { --kind-color: #7cb590; }
 .shelf-card[data-kind="音乐"] { --kind-color: #e0c26a; }
@@ -1589,6 +1590,7 @@ body.night .shelf-chip { background: #241812; }
   .travel-gallery { grid-template-columns: 1fr; }
   .travel-gallery img:first-child { aspect-ratio: 16 / 9; }
 }
+.travel-gallery.wide-stills img { aspect-ratio: auto 2 / 1; align-self: start; }
 
 .shelf-travel-cta { font-size: 0.92rem; }
 

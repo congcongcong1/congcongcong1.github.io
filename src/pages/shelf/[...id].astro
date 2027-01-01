@@ -58,7 +58,7 @@ const askTarget = d.kind === '书' ? '这本书' : d.kind === '音乐' ? '这首
     <DustCanvas />
     <section class="wrap" style="padding-top: clamp(2rem, 5vw, 3rem); padding-bottom: clamp(3rem, 8vw, 6rem);">
       {d.images.length > 0 && (
-        <div class="travel-gallery">
+        <div class:list={['travel-gallery', { 'wide-stills': d.kind === '英剧' }]}>
           {d.images.map((src) => (
             <img src={src} alt={`${d.title}的照片`} loading="lazy" decoding="async" />
           ))}

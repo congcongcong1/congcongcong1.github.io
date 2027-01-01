@@ -113,7 +113,7 @@ export async function buildSiteIndex(): Promise<SiteEntry[]> {
         url,
         tags: [entry.data.kind, entry.data.status, entry.data.alt].filter(Boolean),
         sections: [
-          ...sectionsFromMarkdown(entry.body, url, entry.data.title),
+          ...sectionsFromMarkdown(entry.body ?? '', url, entry.data.title),
           ...(entry.data.quotes.length > 0
             ? [{ title: '金句摘抄', url, text: entry.data.quotes.join('\n') }]
             : []),
